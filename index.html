@@ -12,3 +12,77 @@
 </head>
 <body>
     <header>
+        <nav>
+            <ul>
+                <li><a href="#gpus">GPUs</a></li>
+                <li><a href="#monitors">Monitors</a></li>
+                <li><a href="#accessories">Accessories</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- Search & Filter Area -->
+        <section style="margin: 2rem 0; display: flex; gap: 1rem; flex-wrap: wrap;">
+            <input type="text" id="searchInput" placeholder="सर्च करें (Search Products)..." style="flex: 1; padding: 0.8rem; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #fff;">
+            <select id="categoryFilter" style="padding: 0.8rem; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #fff;">
+                <option value="all">सभी प्रोडक्ट्स (All Categories)</option>
+                <option value="gpu">ग्राफ़िक्स कार्ड (GPUs)</option>
+                <option value="monitor">मॉनिटर (Monitors)</option>
+                <option value="gear">कीबोर्ड/माउस/केस (Gear)</option>
+            </select>
+        </section>
+
+        <!-- Product Grid -->
+        <div id="productGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;"></div>
+    </main>
+
+    <!-- Slide-out Shopping Cart -->
+    <div id="cartDrawer" style="position: fixed; top: 0; right: -400px; width: 350px; height: 100%; background: #1e293b; padding: 2rem; box-shadow: -5px 0 15px rgba(0,0,0,0.5); transition: right 0.3s ease; z-index: 1000;">
+        <h2>आपका कार्ट (Your Cart)</h2>
+        <div id="cartItems" style="margin: 1rem 0; max-height: 60vh; overflow-y: auto;"></div>
+        <div id="cartTotal" style="font-size: 1.2rem; font-weight: bold; border-top: 1px solid #334155; padding-top: 1rem;">कुल: AED 0</div>
+    </div>
+
+    <script>
+        // Product Data Array with 15 Items & Dubai Pricing
+        const products = [
+            // 10-Series GPUs
+            { id: 1, name: 'GeForce GTX 1060 6GB', category: 'gpu', price: 699, image: 'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=400' },
+            { id: 2, name: 'GeForce GTX 1070 8GB', category: 'gpu', price: 999, image: 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=400' },
+            { id: 3, name: 'GeForce GTX 1080 8GB', category: 'gpu', price: 1249, image: 'https://images.unsplash.com/photo-1537861817389-2f3b9642a5ab?w=400' },
+            { id: 4, name: 'GeForce GTX 1080 Ti 11GB', category: 'gpu', price: 1499, image: 'https://images.unsplash.com/photo-1603487742150-55e109b8415a?w=400' },
+            // 20-Series GPUs
+            { id: 5, name: 'GeForce RTX 2060 6GB', category: 'gpu', price: 1199, image: 'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=400' },
+            { id: 6, name: 'GeForce RTX 2070 Super 8GB', category: 'gpu', price: 1799, image: 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=400' },
+            { id: 7, name: 'GeForce RTX 2080 Super 8GB', category: 'gpu', price: 2399, image: 'https://images.unsplash.com/photo-1537861817389-2f3b9642a5ab?w=400' },
+            { id: 8, name: 'GeForce RTX 2080 Ti 11GB', category: 'gpu', price: 3299, image: 'https://images.unsplash.com/photo-1603487742150-55e109b8415a?w=400' },
+            // Monitors
+            { id: 9, name: '24" FHD 120Hz IPS Monitor', category: 'monitor', price: 749, image: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=400' },
+            { id: 10, name: '27" QHD 144Hz Gaming Monitor', category: 'monitor', price: 1299, image: 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=400' },
+            { id: 11, name: '27" QHD 240Hz Esports Monitor', category: 'monitor', price: 2199, image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400' },
+            // Gear & Cases
+            { id: 12, name: 'Mechanical Gaming Keyboard RGB', category: 'gear', price: 249, image: 'https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?w=400' },
+            { id: 13, name: 'Ergonomic Optical Gaming Mouse', category: 'gear', price: 159, image: 'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=400' },
+            { id: 14, name: 'Mid-Tower Tempered Glass PC Case', category: 'gear', price: 349, image: 'https://images.unsplash.com/photo-1587202372634-aba210e7ee73?w=400' },
+            { id: 15, name: 'Full-Tower ARGB Gaming Case', category: 'gear', price: 499, image: 'https://images.unsplash.com/photo-1592135412240-a0d78e58f234?w=400' }
+        ];
+
+        // Render function
+        function renderProducts(filter = 'all', query = '') {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = '';
+            products.filter(p => (filter === 'all' || p.category === filter) && p.name.toLowerCase().includes(query.toLowerCase())).forEach(p => {
+                grid.innerHTML += `<div style="background: #1e293b; padding: 1rem; border-radius: 8px; border: 1px solid #334155; text-align: center;">
+                    <img src="${p.image}" alt="${p.name}" style="width: 100%; height: 160px; object-fit: cover; border-radius: 6px;">
+                    <h3 style="margin: 0.8rem 0; font-size: 1.1rem;">${p.name}</h3>
+                    <p style="color: #38bdf8; font-weight: bold; margin-bottom: 1rem;">AED ${p.price}</p>
+                    <button onclick="alert('जोड़ा गया: ${p.name}')" style="background: #0284c7; color: white; border: none; padding: 0.6rem 1rem; border-radius: 4px; cursor: pointer;">कार्ट में डालें</button>
+                </div>`;
+            });
+        }
+
+        renderProducts();
+    </script>
+</body>
+</html>
